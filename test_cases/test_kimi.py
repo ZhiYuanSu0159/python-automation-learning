@@ -1,3 +1,4 @@
+import re
 import time
 
 import allure
@@ -55,6 +56,42 @@ def post_with_retry(url, headers, body, max_retries=5,wait=25):
             continue
         else:
             return response
+
+@pytest.fixture
+def kimi_client ():
+    def call(prompt):
+        headers = {
+            "Authorization":f"Bearer {API_KEY}",
+            "Content-Type": "application/json"
+        }
+        body = {
+            "model": "kimi-k2.6",
+            "messages": [
+                {
+                    "role":"user","content":prompt
+                }
+            ]
+        }
+        response = requests.post(API_URL, headers=headers, json=body)
+        assert response.status_code == 200, f"状态码错误: {response.status_code}"
+        data = response.json()
+        answer = data["choices"][0]["message"]["content"]
+        is_success(answer)
+        return response.json()["choices"][0]["message"]["content"]
+    return call
+
+def is_success(answer: str) -> bool:
+    if not answer or not answer.strip():
+        return False
+    error_pattern = re.compile(r"(error|失败|无法回答|抱歉|出错了|exception)", re.I)
+    return error_pattern.search(answer) is None
+
+@allure.feature("AI 大模型测试")
+@allure.story("基础问答能力")
+@pytest.mark.parametrize("prompt, expected", TEST_DATA)
+def test_kimi_qa(kimi_client, prompt, expected):
+    answer = kimi_client(prompt)
+    assert expected in answer, f"回答中未包含'{expected}'，实际回答：{answer}"
 
 # def test_kimi_simple_math():
 #

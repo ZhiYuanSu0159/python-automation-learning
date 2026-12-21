@@ -60,6 +60,8 @@ def pytest_runtest_makereport(item,call):
     return report
 
 def pytest_sessionfinish(session,exitstatus):
+    if session.config.option.collectonly:
+        return
     out_dir = Path("reports")
     out_dir.mkdir(exist_ok=True)
     out_file = out_dir / "raw_metrics.json"

@@ -28,3 +28,17 @@ def test_kimi_once():
 
     answer = response.json()["choices"][0]["message"]["content"]
     assert "2" in answer
+
+
+@pytest.mark.smoke
+def test_deepseek_smoke():
+    headers = {
+        "Authorization": f"Bearer {API_KEY}",
+        "Content-Type": "application/json"
+    }
+    body = {"model": "deepseek-flash",
+            "messages": [{"role": "user", "content": "1+1等于几？请只回答数字。"}]}
+    response,elapsed_ms = post_with_retry(API_URL, headers, body)
+    assert response.status_code == 200
+    answer = response.json()["choices"][0]["message"]["content"]
+    assert "2" in answer

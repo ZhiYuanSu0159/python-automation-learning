@@ -1,0 +1,16 @@
+# 密钥与本地环境
+.env
+.venv/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# IDE
+.idea/
+
+# 测试产物（每次运行都会重新生成）
+allure-results/
+allure-report/
+reports/raw_metrics.json
